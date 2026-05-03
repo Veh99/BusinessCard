@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { sequence } from 'scrambled-text';
 
 const content = {
   ru: {
@@ -418,18 +419,107 @@ function useReveal() {
   return visibleItems;
 }
 
+function ScrambleText({ as: Tag = 'div', text, className }) {
+  const [displayText, setDisplayText] = useState(text);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const elementRef = useRef(null);
+
+  useEffect(() => {
+    setDisplayText(text);
+  }, [text]);
+
+  useEffect(() => {
+    const node = elementRef.current;
+
+    if (!node) {
+      return undefined;
+    }
+
+    let timer = null;
+
+    const run = () => {
+      if (timer) {
+        window.clearInterval(timer);
+      }
+
+      setIsAnimating(true);
+      const frames = sequence(text, 32, {
+        amount: 1,
+        sequential: false,
+        preserveWhitespace: true,
+        preserveCasing: true,
+        characterSet:
+          'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZабвгдежзийклмнопрстуфхцчшщьыэюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЬЫЭЮЯ0123456789',
+      });
+
+      let index = 0;
+      setDisplayText(frames[0] || text);
+
+      timer = window.setInterval(() => {
+        index += 1;
+
+        if (index >= frames.length) {
+          setDisplayText(text);
+          setIsAnimating(false);
+          window.clearInterval(timer);
+          timer = null;
+          return;
+        }
+
+        setDisplayText(frames[index]);
+      }, 62);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            run();
+          }
+        });
+      },
+      {
+        threshold: 0.45,
+      },
+    );
+
+    observer.observe(node);
+
+    return () => {
+      observer.disconnect();
+      if (timer) {
+        window.clearInterval(timer);
+      }
+      setIsAnimating(false);
+    };
+  }, [text]);
+
+  return (
+    <Tag
+      className={`scramble-text${isAnimating ? ' is-animating' : ''}${className ? ` ${className}` : ''}`}
+      ref={elementRef}
+      aria-label={text}
+    >
+      <span className="scramble-text-base" aria-hidden="true">
+        {text}
+      </span>
+      <span className="scramble-text-overlay" aria-hidden="true">
+        {displayText || text}
+      </span>
+    </Tag>
+  );
+}
+
 function App() {
   const [lang, setLang] = useState('ru');
   const [activeSlide, setActiveSlide] = useState(0);
   const [activeProject, setActiveProject] = useState(0);
+  const [projectDirection, setProjectDirection] = useState('next');
   const visibleItems = useReveal();
   const heroRef = useRef(null);
   const horizontalSectionRef = useRef(null);
   const horizontalTrackRef = useRef(null);
   const horizontalFrameRef = useRef(null);
-  const projectsSectionRef = useRef(null);
-  const projectsTrackRef = useRef(null);
-  const projectsFrameRef = useRef(null);
   const t = useMemo(() => content[lang], [lang]);
 
   useEffect(() => {
@@ -511,69 +601,37 @@ function App() {
         gsap.set(track, { clearProps: 'transform' });
       });
 
-      const projectsSection = projectsSectionRef.current;
-      const projectsTrack = projectsTrackRef.current;
-      const projectsFrame = projectsFrameRef.current;
-
-      if (projectsSection && projectsTrack && projectsFrame) {
-        media.add('(min-width: 721px)', () => {
-          const projectSlides = gsap.utils.toArray('.project-slide');
-          const getDistance = () => Math.max(projectsTrack.scrollWidth - projectsFrame.clientWidth, 0);
-          const getProjectIndex = (progress) => {
-            if (projectSlides.length <= 1) {
-              return 0;
-            }
-
-            const reversed = 1 - progress;
-            return Math.min(
-              projectSlides.length - 1,
-              Math.max(0, Math.round(reversed * (projectSlides.length - 1))),
-            );
-          };
-
-          gsap.set(projectsTrack, {
-            x: () => -getDistance(),
-          });
-
-          const tween = gsap.to(projectsTrack, {
-            x: 0,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: projectsFrame,
-              start: 'top top+=104',
-              end: () => `+=${getDistance()}`,
-              scrub: 1.1,
-              pin: true,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-              onUpdate: (self) => {
-                setActiveProject(getProjectIndex(self.progress));
-              },
-            },
-          });
-
-          return () => {
-            setActiveProject(0);
-            tween.scrollTrigger?.kill();
-            tween.kill();
-            gsap.set(projectsTrack, { clearProps: 'transform' });
-          };
-        });
-
-        media.add('(max-width: 720px)', () => {
-          setActiveProject(0);
-          gsap.set(projectsTrack, { clearProps: 'transform' });
-        });
-      }
-
       return () => media.revert();
     }, section);
 
     return () => context.revert();
   }, [lang]);
 
+  useEffect(() => {
+    setActiveProject(0);
+    setProjectDirection('next');
+  }, [lang]);
+
+  const goToProject = (direction) => {
+    const total = t.projects.items.length;
+
+    if (total <= 1) {
+      return;
+    }
+
+    setProjectDirection(direction);
+    setActiveProject((current) =>
+      direction === 'next' ? (current + 1) % total : (current - 1 + total) % total,
+    );
+  };
+
   return (
     <div className="page-shell">
+      <div className="ambient-mesh" aria-hidden="true">
+        <span className="mesh-orb mesh-orb-a" />
+        <span className="mesh-orb mesh-orb-b" />
+        <span className="mesh-orb mesh-orb-c" />
+      </div>
       <header className="topbar">
         <div className="brand">
           <span className="brand-mark">/</span>
@@ -650,7 +708,7 @@ function App() {
         <section className="section bio-section" id="bio">
           <div className="section-heading sticky-column">
             <p className="eyebrow">{t.bio.eyebrow}</p>
-            <h2>{t.bio.title}</h2>
+            <ScrambleText as="h2" text={t.bio.title} />
           </div>
 
           <div className="section-content bio-grid">
@@ -682,7 +740,7 @@ function App() {
         <section className="section section-reverse pillars-section">
           <div className="section-heading">
             <p className="eyebrow">{t.pillars.eyebrow}</p>
-            <h2>{t.pillars.title}</h2>
+            <ScrambleText as="h2" text={t.pillars.title} />
           </div>
 
           <div className="pillars-grid">
@@ -703,7 +761,7 @@ function App() {
         <section className="horizontal-section" ref={horizontalSectionRef}>
           <div className="horizontal-intro">
             <p className="eyebrow">{t.showcase.eyebrow}</p>
-            <h2>{t.showcase.title}</h2>
+            <ScrambleText as="h2" text={t.showcase.title} />
           </div>
 
           <div className="horizontal-frame" ref={horizontalFrameRef}>
@@ -735,7 +793,7 @@ function App() {
         <section className="section cases-section" id="cases">
           <div className="section-heading sticky-column">
             <p className="eyebrow">{t.cases.eyebrow}</p>
-            <h2>{t.cases.title}</h2>
+            <ScrambleText as="h2" text={t.cases.title} />
           </div>
 
           <div className="section-content cases-list">
@@ -758,65 +816,96 @@ function App() {
           </div>
         </section>
 
-        <section className="projects-slider-section" ref={projectsSectionRef}>
+        <section className="projects-slider-section">
           <div className="projects-slider-intro">
-            <p className="eyebrow">{t.projects.eyebrow}</p>
-            <h2>{t.projects.title}</h2>
+            <div>
+              <p className="eyebrow">{t.projects.eyebrow}</p>
+              <ScrambleText as="h2" text={t.projects.title} />
+            </div>
+            <div className="project-controls" aria-label="Project switcher">
+              <button
+                type="button"
+                className="project-control"
+                onClick={() => goToProject('prev')}
+                aria-label="Previous project"
+              >
+                <span className="project-control-arrow is-left">{'\u2197'}</span>
+              </button>
+              <button
+                type="button"
+                className="project-control"
+                onClick={() => goToProject('next')}
+                aria-label="Next project"
+              >
+                <span className="project-control-arrow">{'\u2197'}</span>
+              </button>
+            </div>
           </div>
 
-          <div className="projects-slider-frame" ref={projectsFrameRef}>
-            <div className="projects-slider-track" ref={projectsTrackRef}>
-              {t.projects.items.map((project, index) => (
-                <article
-                  key={project.href}
-                  className={`project-slide ${
-                    index === activeProject
-                      ? 'is-current'
-                      : index > activeProject
-                        ? 'is-past'
-                        : 'is-future'
-                  }`}
-                  style={{ zIndex: t.projects.items.length - index }}
-                >
-                  <div className="project-slide-header">
-                    <div className="project-slide-meta">
-                      <span className="card-number">/ {project.index}</span>
-                      <a className="project-link" href={project.href} target="_blank" rel="noreferrer">
-                        {project.href}
-                      </a>
-                    </div>
-                    <h3>{project.name}</h3>
-                    <p className="live-project-summary">{project.summary}</p>
-                  </div>
+          <div className="projects-slider-frame">
+            <div className="projects-slider-stack">
+              {t.projects.items.map((project, index) => {
+                const offset = index - activeProject;
+                const normalizedOffset =
+                  offset < 0 ? offset + t.projects.items.length : offset;
 
-                  <div className="project-slide-body">
-                    <p>{project.description}</p>
-
-                    <div className="detail-block">
-                      <span>{t.projects.featureLabel}</span>
-                      <ul className="feature-list">
-                        {project.features.map((feature) => (
-                          <li key={feature}>{feature}</li>
-                        ))}
-                      </ul>
+                return (
+                  <article
+                    key={project.href}
+                    className={`project-slide ${
+                      index === activeProject
+                        ? 'is-current'
+                        : normalizedOffset > 0
+                          ? 'is-future'
+                          : 'is-past'
+                    } ${projectDirection === 'next' ? 'from-next' : 'from-prev'}`}
+                    style={{
+                      zIndex:
+                        index === activeProject
+                          ? t.projects.items.length + 2
+                          : t.projects.items.length - normalizedOffset,
+                    }}
+                  >
+                    <div className="project-slide-header">
+                      <div className="project-slide-meta">
+                        <span className="card-number">/ {project.index}</span>
+                        <a className="project-link" href={project.href} target="_blank" rel="noreferrer">
+                          {project.href}
+                        </a>
+                      </div>
+                      <ScrambleText as="h3" text={project.name} />
+                      <p className="live-project-summary">{project.summary}</p>
                     </div>
 
-                    <div className="detail-block">
-                      <span>{t.projects.stackLabel}</span>
-                      <ul className="stack-list">
-                        {project.stack.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
-                    </div>
+                    <div className="project-slide-body">
+                      <p>{project.description}</p>
 
-                    <div className="detail-block">
-                      <span>{t.projects.resultLabel}</span>
-                      <p>{project.result}</p>
+                      <div className="detail-block">
+                        <span>{t.projects.featureLabel}</span>
+                        <ul className="feature-list">
+                          {project.features.map((feature) => (
+                            <li key={feature}>{feature}</li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="detail-block">
+                        <span>{t.projects.stackLabel}</span>
+                        <ul className="stack-list">
+                          {project.stack.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="detail-block">
+                        <span>{t.projects.resultLabel}</span>
+                        <p>{project.result}</p>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -824,7 +913,7 @@ function App() {
         <section className="section process-section">
           <div className="section-heading">
             <p className="eyebrow">{t.process.eyebrow}</p>
-            <h2>{t.process.title}</h2>
+            <ScrambleText as="h2" text={t.process.title} />
           </div>
 
           <div className="timeline">
@@ -845,7 +934,7 @@ function App() {
           <div className="contact-panel">
             <div>
               <p className="eyebrow">{t.contact.eyebrow}</p>
-              <h2>{t.contact.title}</h2>
+              <ScrambleText as="h2" text={t.contact.title} />
             </div>
 
             <div className="contact-actions">
