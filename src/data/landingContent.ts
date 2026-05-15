@@ -18,11 +18,11 @@ export const navItems = [
 
 export const hero = {
   kicker: 'Fullstack systems / automation / integrations',
-  title: 'Проектирую и собираю цифровые системы для реального бизнеса',
-  text: 'Frontend, backend, API, интеграции, боты, CRM и автоматизация — в одном рабочем flow.',
+  title: 'Проектирую и собираю',
+  text: 'Frontend, Backend, CI/CD',
   primary: 'Обсудить проект',
   secondary: 'Смотреть кейсы',
-  image: '/images/cover.png',
+  image: '/images/main_page-code.jpg',
 };
 
 export const imageScenes = [
