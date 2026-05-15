@@ -1,4 +1,4 @@
-import { motion, useTransform } from 'framer-motion';
+import { motion, useTransform, useSpring } from 'framer-motion';
 import type { MotionValue } from 'framer-motion';
 import { CinematicImage } from '../ui/CinematicImage';
 import { useReducedMotionSafe } from './useReducedMotionSafe';
@@ -52,23 +52,31 @@ const captionOpacity = useTransform(
   [0, 1, 1, 0]
 );
 
-const wordsOpacity = useTransform(
-  progress,
-  [0, 0.18, 0.28, 0.72, 0.84],
-  [0, 0, 1, 1, 0]
-);
 
-const leftWordX = useTransform(
+
+const leftWordTargetX = useTransform(
   progress,
-  [0.12, 0.34],
+  [0.12, 0.42],
   reduced ? ['-62vw', '-62vw'] : ['-62vw', '0vw']
 );
 
-const rightWordX = useTransform(
+const rightWordTargetX = useTransform(
   progress,
-  [0.12, 0.34],
+  [0.12, 0.42],
   reduced ? ['62vw', '62vw'] : ['62vw', '0vw']
 );
+
+const leftWordX = useSpring(leftWordTargetX, {
+  stiffness: 85,
+  damping: 20,
+  mass: 1.1,
+});
+
+const rightWordX = useSpring(rightWordTargetX, {
+  stiffness: 75,
+  damping: 24,
+  mass: 0.9,
+});
 
   return (
     <motion.div className="hero-expand" style={{ opacity, y }}>
@@ -77,10 +85,10 @@ const rightWordX = useTransform(
         <CinematicImage src={src} alt="Системный интерфейс и workflow" variant="hero" />
         <div className="hero-expand__words" aria-hidden="true">
           <motion.span className="hero-expand__word hero-expand__word--left" style={{ x: leftWordX }}>
-            логика
+            code
           </motion.span>
           <motion.span className="hero-expand__word hero-expand__word--right" style={{ x: rightWordX }}>
-            красота
+            smarter
           </motion.span>
         </div>
       </motion.div>

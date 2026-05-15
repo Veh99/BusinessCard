@@ -182,11 +182,11 @@ h3, p { margin: 0; }
 }
 .hero-expand__word {
   position: absolute;
-  color: #fff;
-  font-family: var(--font-body);
-  font-size: clamp(2.8rem, 8vw, 15rem);
+  color: #ffffff;
+  font-family: 'Clash Display', sans-serif;
+  font-size: clamp(2.8rem, 12vw, 15rem);
   font-weight: 1000;
-  line-height: 0.65;
+  line-height: 0.3;
   letter-spacing: 0;
   text-transform: lowercase;
   text-shadow: 0 14px 44px rgba(0,0,0,0.34);

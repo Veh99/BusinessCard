@@ -17,8 +17,8 @@ export const navItems = [
 ];
 
 export const hero = {
-  kicker: 'Fullstack systems / automation / integrations',
-  title: 'Проектирую и собираю',
+  kicker: 'Fullstack systems / automation / integrations / landings',
+  title: 'Проектирую и реализую',
   text: 'Frontend, Backend, CI/CD',
   primary: 'Обсудить проект',
   secondary: 'Смотреть кейсы',
@@ -28,23 +28,23 @@ export const hero = {
 export const imageScenes = [
   {
     id: 'flow',
-    label: '01 / Product flow',
+    label: 'Product flow',
     title: 'Системы, которые держат процессы под контролем.',
     text: 'Не просто красивый экран. Dashboard, роли, события, уведомления и API работают как один сценарий.',
-    image: '/images/main_page-code.jpg',
+    image: '/images/',
     align: 'right',
   },
   {
     id: 'systems',
-    label: '02 / Engineering',
+    label: 'Engineering',
     title: 'Frontend, backend и integrations — не по отдельности, а как единый pipeline.',
-    text: 'React-интерфейс, ASP.NET Core API, PostgreSQL, боты и deploy собираются вокруг бизнес-логики.',
+    text: 'React, Vue, ASP.NET Core API, PostgreSQL, боты и deploy собираются вокруг бизнес-логики.',
     image: '/images/programmer.jpg',
     align: 'left',
   },
   {
     id: 'automation',
-    label: '03 / Automation',
+    label: 'Automation',
     title: 'Автоматизация там, где ручные действия начинают тормозить рост.',
     text: 'Заявки, расписания, monitoring, alerts, СКУД и коммуникации превращаются в понятный digital-product.',
     image: '/images/site_example.jpg',
@@ -67,8 +67,8 @@ export const caseStudy = {
   image: '/images/site_example.jpg',
   tabs: [
     { label: 'Проблема', title: 'Разрозненные процессы', text: 'Запись, расписание и уведомления жили отдельно.' },
-    { label: 'Решение', title: 'Единый контур', text: 'Сайт + кабинет + backend + уведомления в одном flow.' },
-    { label: 'Архитектура', title: 'System pipeline', text: 'React → ASP.NET Core API → PostgreSQL → Telegram / SMTP → Docker' },
+    { label: 'Решение', title: 'Единый контур', text: 'Сайт + кабинет + запись + расписание + уведомления в одном flow.' },
+    { label: 'Архитектура', title: 'System pipeline', text: 'React → Nginx → ASP.NET Core API → PostgreSQL → Telegram / SMTP' },
     { label: 'Результат', title: 'Рабочий инструмент', text: 'Студия управляет занятиями, клиентами и коммуникацией из одной системы.' },
   ],
 };
@@ -76,9 +76,9 @@ export const caseStudy = {
 export const processSteps = [
   { title: 'Диагностика', text: 'Понимаю процесс, ограничения и точки роста.' },
   { title: 'Архитектура', text: 'Собираю структуру системы, роли и данные.' },
-  { title: 'Разработка', text: 'Делаю UI, API и бизнес-логику.' },
-  { title: 'Интеграции', text: 'Подключаю ботов, уведомления, API и объекты.' },
-  { title: 'Deploy', text: 'Готовлю Docker, окружение и запуск.' },
+  { title: 'Разработка', text: 'Делаю UX/UI, API и бизнес-логику.' },
+  { title: 'Интеграции', text: 'Подключаю ботов, уведомления, API внешних сервисов.' },
+  { title: 'Deploy', text: 'Docker, nginx и хостинг на сервере.' },
 ];
 
 export const techStrip = [
@@ -88,7 +88,6 @@ export const techStrip = [
   'PostgreSQL',
   'Docker',
   'Telegram API',
-  'WhatsApp',
   'SMTP',
   'SMPP',
   'OPC',
@@ -110,5 +109,5 @@ export const stackGroups = [
 export const contact = {
   title: 'Нужна веб-система, кабинет, CRM, бот или автоматизация?',
   text: 'Опишите задачу — я помогу превратить ее в понятную архитектуру и рабочий продукт.',
-  chips: ['CRM', 'кабинет', 'бот', 'СКУД', 'интеграция', 'магазин'],
+  chips: ['CRM', 'Bot', 'СКУД', 'Интегрирование', 'Online-shopping'],
 };
